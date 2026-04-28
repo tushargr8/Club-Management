@@ -1,0 +1,163 @@
+// This is your Prisma schema file for the Real Madrid CF Platform
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  FAN
+}
+
+enum Position {
+  GK
+  DEF
+  MID
+  FWD
+}
+
+enum Result {
+  WIN
+  LOSS
+  DRAW
+}
+
+enum FixtureStatus {
+  UPCOMING
+  LIVE
+  COMPLETED
+  POSTPONED
+}
+
+// ─── Models ──────────────────────────────────────────────────────────────────
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  password     String
+  role         Role     @default(FAN)
+  avatar       String?
+  refreshToken String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Player {
+  id            Int          @id @default(autoincrement())
+  name          String
+  jerseyNo      Int          @unique
+  position      Position
+  nationality   String
+  dateOfBirth   DateTime
+  photoUrl      String?
+  goals         Int          @default(0)
+  assists       Int          @default(0)
+  matchesPlayed Int          @default(0)
+  rating        Float        @default(0)
+  marketValue   String?
+  isActive      Boolean      @default(true)
+  stats         PlayerStat[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@map("players")
+}
+
+model PlayerStat {
+  id            Int    @id @default(autoincrement())
+  player        Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  playerId      Int
+  match         Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  matchId       Int
+  goals         Int    @default(0)
+  assists       Int    @default(0)
+  rating        Float
+  minutesPlayed Int    @default(0)
+  yellowCards   Int    @default(0)
+  redCards      Int    @default(0)
+
+  @@unique([playerId, matchId])
+  @@map("player_stats")
+}
+
+model Match {
+  id           Int          @id @default(autoincrement())
+  opponent     String
+  opponentLogo String?
+  date         DateTime
+  venue        String
+  isHome       Boolean
+  scoreHome    Int
+  scoreAway    Int
+  result       Result
+  possession   Float
+  totalShots   Int
+  fouls        Int
+  yellowCards  Int
+  redCards     Int
+  freeKicks    Int
+  competition  String
+  timeline     Json?
+  playerStats  PlayerStat[]
+  fixture      Fixture?
+  createdAt    DateTime     @default(now())
+
+  @@map("matches")
+}
+
+model Fixture {
+  id        Int           @id @default(autoincrement())
+  match     Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  matchId   Int           @unique
+  isHome    Boolean
+  stadium   String
+  location  String
+  ticketUrl String?
+  status    FixtureStatus @default(UPCOMING)
+
+  @@map("fixtures")
+}
+
+model Coach {
+  id          Int       @id @default(autoincrement())
+  name        String
+  photoUrl    String?
+  nationality String
+  tenureStart DateTime
+  tenureEnd   DateTime?
+  trophies    Int       @default(0)
+  matchesMgd  Int       @default(0)
+  wins        Int       @default(0)
+  losses      Int       @default(0)
+  draws       Int       @default(0)
+  isCurrent   Boolean   @default(false)
+  bio         String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("coaches")
+}
+
+model News {
+  id          Int      @id @default(autoincrement())
+  title       String
+  excerpt     String   @db.Text
+  imageUrl    String?
+  source      String
+  publishedAt DateTime
+  category    String
+  createdAt   DateTime @default(now())
+
+  @@map("news")
+}
