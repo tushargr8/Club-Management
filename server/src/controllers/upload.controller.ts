@@ -57,5 +57,5 @@ export const uploadImage = asyncHandler(async (req: Request, res: Response) => {
   // Local fallback
   const localFile = req.file as Express.Multer.File & { filename: string };
   const url = `/uploads/${localFile.filename}`;
-  res.json(ApiResponse.success('Image uploaded locally', { url, publicId: localFile.filename }));
+  return res.json(ApiResponse.success('Image uploaded locally', { url, publicId: localFile.filename }));
 });

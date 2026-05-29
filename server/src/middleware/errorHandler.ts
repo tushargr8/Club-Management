@@ -28,7 +28,12 @@ export const errorHandler = (
   // Prisma unique constraint violation
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === 'P2002') {
-      const field = (err.meta?.target as string[])?.join(', ') || 'field';
+      const target = err.meta?.target;
+      const field = Array.isArray(target)
+        ? target.join(', ')
+        : typeof target === 'string'
+          ? target
+          : 'field';
       return res
         .status(409)
         .json(ApiResponse.error(409, `A record with this ${field} already exists`));

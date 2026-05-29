@@ -22,7 +22,8 @@ export default function MatchDetail() {
   if (isLoading) return <PageLoader />;
   if (isError || !match) return <div className="pt-28"><ErrorState onRetry={() => refetch()} /></div>;
 
-  const timeline = match.timeline || [];
+  const timeline = (typeof match.timeline === 'string' ? JSON.parse(match.timeline) : match.timeline) || [];
+  const hasStats = match.totalShots > 0 || match.possession > 0;
   const isWin = match.result === 'WIN';
   const isLoss = match.result === 'LOSS';
   const accentColor = isWin ? 'text-emerald-400' : isLoss ? 'text-rm-red' : 'text-rm-gold';
@@ -77,30 +78,34 @@ export default function MatchDetail() {
           <div className="lg:col-span-1">
             <h2 className="font-display text-xl text-white tracking-widest mb-4">MATCH STATS</h2>
             <div className="glass-card border border-white/5 p-5 space-y-4">
-              {[
-                { label: 'Possession', rm: `${match.possession}%`, opp: `${(100 - match.possession).toFixed(0)}%` },
-                { label: 'Total Shots', rm: match.totalShots, opp: '-' },
-                { label: 'Fouls', rm: match.fouls, opp: '-' },
-                { label: 'Yellow Cards', rm: match.yellowCards, opp: '-' },
-                { label: 'Red Cards', rm: match.redCards, opp: '-' },
-                { label: 'Free Kicks', rm: match.freeKicks, opp: '-' },
-              ].map(({ label, rm, opp }) => (
-                <div key={label}>
-                  <div className="flex justify-between text-xs text-white/40 mb-1.5">
-                    <span className="font-semibold text-white/70">{rm}</span>
-                    <span className="text-white/30">{label}</span>
-                    <span>{opp}</span>
+              {hasStats ? (
+                [
+                  { label: 'Possession', rm: `${match.possession}%`, opp: `${(100 - match.possession).toFixed(0)}%` },
+                  { label: 'Total Shots', rm: match.totalShots, opp: '-' },
+                  { label: 'Fouls', rm: match.fouls, opp: '-' },
+                  { label: 'Yellow Cards', rm: match.yellowCards, opp: '-' },
+                  { label: 'Red Cards', rm: match.redCards, opp: '-' },
+                  { label: 'Free Kicks', rm: match.freeKicks, opp: '-' },
+                ].map(({ label, rm, opp }) => (
+                  <div key={label}>
+                    <div className="flex justify-between text-xs text-white/40 mb-1.5">
+                      <span className="font-semibold text-white/70">{rm}</span>
+                      <span className="text-white/30">{label}</span>
+                      <span>{opp}</span>
+                    </div>
+                    <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: typeof match.possession === 'number' && label === 'Possession' ? `${match.possession}%` : '50%' }}
+                        transition={{ duration: 0.8, delay: 0.3 }}
+                        className="h-full bg-rm-gold rounded-full"
+                      />
+                    </div>
                   </div>
-                  <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: typeof match.possession === 'number' && label === 'Possession' ? `${match.possession}%` : '50%' }}
-                      transition={{ duration: 0.8, delay: 0.3 }}
-                      className="h-full bg-rm-gold rounded-full"
-                    />
-                  </div>
-                </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-white/30 text-sm py-4 text-center">Stats not available for this match.</p>
+              )}
             </div>
           </div>
 

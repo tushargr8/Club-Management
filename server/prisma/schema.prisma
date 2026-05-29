@@ -1,5 +1,5 @@
 // This is your Prisma schema file for the Real Madrid CF Platform
-// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+// Configured for SQLite for easy local development without Docker/MySQL
 
 generator client {
   provider = "prisma-client-js"
@@ -10,33 +10,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ─── Enums ───────────────────────────────────────────────────────────────────
-
-enum Role {
-  ADMIN
-  FAN
-}
-
-enum Position {
-  GK
-  DEF
-  MID
-  FWD
-}
-
-enum Result {
-  WIN
-  LOSS
-  DRAW
-}
-
-enum FixtureStatus {
-  UPCOMING
-  LIVE
-  COMPLETED
-  POSTPONED
-}
-
 // ─── Models ──────────────────────────────────────────────────────────────────
 
 model User {
@@ -44,7 +17,7 @@ model User {
   name         String
   email        String   @unique
   password     String
-  role         Role     @default(FAN)
+  role         String   @default("FAN")
   avatar       String?
   refreshToken String?  @db.Text
   createdAt    DateTime @default(now())
@@ -57,7 +30,7 @@ model Player {
   id            Int          @id @default(autoincrement())
   name          String
   jerseyNo      Int          @unique
-  position      Position
+  position      String
   nationality   String
   dateOfBirth   DateTime
   photoUrl      String?
@@ -100,7 +73,7 @@ model Match {
   isHome       Boolean
   scoreHome    Int
   scoreAway    Int
-  result       Result
+  result       String
   possession   Float
   totalShots   Int
   fouls        Int
@@ -108,7 +81,7 @@ model Match {
   redCards     Int
   freeKicks    Int
   competition  String
-  timeline     Json?
+  timeline     String?      @db.Text
   playerStats  PlayerStat[]
   fixture      Fixture?
   createdAt    DateTime     @default(now())
@@ -124,7 +97,7 @@ model Fixture {
   stadium   String
   location  String
   ticketUrl String?
-  status    FixtureStatus @default(UPCOMING)
+  status    String        @default("UPCOMING")
 
   @@map("fixtures")
 }

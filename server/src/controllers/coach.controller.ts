@@ -14,7 +14,7 @@ export const getCoaches = asyncHandler(async (_req: Request, res: Response) => {
 
 // GET /api/v1/coaches/:id
 export const getCoachById = asyncHandler(async (req: Request, res: Response) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string, 10);
   if (isNaN(id)) throw ApiError.badRequest('Invalid coach ID');
 
   const coach = await prisma.coach.findUnique({ where: { id } });
@@ -31,7 +31,7 @@ export const createCoach = asyncHandler(async (req: Request, res: Response) => {
 
 // PUT /api/v1/coaches/:id [ADMIN]
 export const updateCoach = asyncHandler(async (req: Request, res: Response) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string, 10);
   if (isNaN(id)) throw ApiError.badRequest('Invalid coach ID');
 
   const coach = await prisma.coach.update({ where: { id }, data: req.body });
@@ -40,7 +40,7 @@ export const updateCoach = asyncHandler(async (req: Request, res: Response) => {
 
 // DELETE /api/v1/coaches/:id [ADMIN]
 export const deleteCoach = asyncHandler(async (req: Request, res: Response) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string, 10);
   if (isNaN(id)) throw ApiError.badRequest('Invalid coach ID');
 
   await prisma.coach.delete({ where: { id } });

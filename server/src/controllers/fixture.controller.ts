@@ -33,7 +33,7 @@ export const getFixtures = asyncHandler(async (req: Request, res: Response) => {
 
 // GET /api/v1/fixtures/:id
 export const getFixtureById = asyncHandler(async (req: Request, res: Response) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string, 10);
   if (isNaN(id)) throw ApiError.badRequest('Invalid fixture ID');
 
   const fixture = await prisma.fixture.findUnique({
@@ -56,7 +56,7 @@ export const createFixture = asyncHandler(async (req: Request, res: Response) =>
 
 // PUT /api/v1/fixtures/:id [ADMIN]
 export const updateFixture = asyncHandler(async (req: Request, res: Response) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id as string, 10);
   if (isNaN(id)) throw ApiError.badRequest('Invalid fixture ID');
 
   const fixture = await prisma.fixture.update({
